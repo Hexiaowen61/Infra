@@ -23,7 +23,10 @@ if "%output_dir%"=="" set output_dir=%script_path%
 git --version >NUL 2>NUL
 if %ERRORLEVEL%==0 (
     set version_is_dirty=0
-    for /f "usebackq tokens=1" %%D in (`git diff --shortstat`) do if not "%%~D"=="" set version_is_dirty=1
+    rem Drop stderr: with core.autocrlf=true git warns about LF/CRLF for files whose line
+    rem endings are not normalized, and MSBuild's Exec surfaces that as a build warning.
+    rem Only the --shortstat result on stdout matters here.
+    for /f "usebackq tokens=1" %%D in (`git diff --shortstat 2^>nul`) do if not "%%~D"=="" set version_is_dirty=1
 
     for /f "usebackq delims=v tokens=1" %%V in (`git tag --list v[0-9]*.[0-9]*.[0-9]* --merged HEAD`) do set merged_release_ver=%%~V
     if not "!merged_release_ver!"=="" (
